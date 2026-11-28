@@ -14,6 +14,9 @@ export const ACCOUNT_FIELD_CONFIG = {
   SGL: {
     showDeclaringFor: false,
   },
+  JGLW: {
+    showDeclaringFor: false,
+  },
   DEFAULT: {
     showDeclaringFor: true,
   },

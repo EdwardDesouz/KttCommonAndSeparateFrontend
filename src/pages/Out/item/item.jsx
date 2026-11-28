@@ -1977,6 +1977,15 @@ function Item({ setActiveTab, isViewMode }) {
   //   }
   // };
 
+  // dd/mm/yyyy  ->  yyyy-mm-dd  (SQL Server safe), empty -> null
+const toSqlDate = (d) => {
+  if (!d || !String(d).trim()) return null;
+  const s = String(d).trim();
+  const p = s.split("/");
+  if (p.length === 3) return `${p[2]}-${p[1].padStart(2, "0")}-${p[0].padStart(2, "0")}`;
+  return s; // already yyyy-mm-dd
+};
+
   const ItemSave = async () => {
     if (!validateItemFields()) return;
     const itemNumber = serialNumber;
@@ -2056,12 +2065,12 @@ function Item({ setActiveTab, isViewMode }) {
       CerItemQty: cerItemQty || 0,
       CerItemUOM: cerItemUOM || "",
       CIFValOfCer: cifCerValue || 0,
-      ManufactureCostDate: manuDate || "",
+      ManufactureCostDate: toSqlDate(manuDate),
       TexCat: textileCategory || "",
       TexQuotaQty: textileQuotaQty || 0,
       TexQuotaUOM: textileQuotaUOM || "",
       CerInvNo: cerInvoiceNumber || "",
-      CerInvDate: invDate || "",
+      CerInvDate: toSqlDate(invDate),
       OriginOfCer: originCeritficateDetails || "",
       HSCodeCer: hsCodeCer || "",
       PerContent: percentageOrigin || "",

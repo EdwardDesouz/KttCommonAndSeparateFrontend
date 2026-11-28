@@ -1557,7 +1557,7 @@ function Header({ setActiveTab, isViewMode, isEditMode }) {
         </div>
 
         {/* ADDITIONAL RECIPIENTS */}
-        {/* <h6 className="full-width-title">ADDITIONAL RECIPIENTS</h6>
+        <h6 className="full-width-title">ADDITIONAL RECIPIENTS</h6>
 
         <div className="row align-items-center mb-2">
           <label className="col-sm-4 col-form-label">RECIPIENTS 1</label>
@@ -1594,7 +1594,7 @@ function Header({ setActiveTab, isViewMode, isEditMode }) {
               onChange={(e) => setRecipients3(e.target.value)}
             />
           </div>
-        </div> */}
+        </div> 
 
         {/* EMPTY SPACE USING BOOTSTRAP */}
         <div className="py-"></div>

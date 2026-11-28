@@ -34,7 +34,7 @@ export const InpaymentProvider = ({ children }) => {
       ...(typeof newDetails === "function" ? newDetails(prev) : newDetails),
     }));
   };
-  
+
   // HEADER PAGE STATES
   const [decType, setDecType] = useState("");
   const [prevPermitNo, setPrevPermitNo] = useState("");
@@ -100,6 +100,8 @@ export const InpaymentProvider = ({ children }) => {
   const [claimantCruei, setClaimantCruei] = useState("");
   const [claimantName, setClaimantName] = useState("");
   const [claimantName1, setClaimantName1] = useState("");
+  const [claimantcmantName, setclaimantcmantName] = useState("");
+  const [claimantcmantName1, setclaimantcmantName1] = useState("");
   // HEADER PAGE FUNCTION FOR DECLARATION TYPE SELECTION
   const [showInwardTransport, setShowInwardTransport] = useState(true);
   const [showClaimantPartyShow, setShowClaimantPartyShow] = useState(false);
@@ -450,6 +452,10 @@ export const InpaymentProvider = ({ children }) => {
         setClaimantName,
         claimantName1,
         setClaimantName1,
+        claimantcmantName,
+        setclaimantcmantName,
+        claimantcmantName1,
+        setclaimantcmantName1,
         // HEADER PAGE FUNCTION FOR DECLARATION TYPE SELECTION
         showInwardTransport,
         setShowInwardTransport,

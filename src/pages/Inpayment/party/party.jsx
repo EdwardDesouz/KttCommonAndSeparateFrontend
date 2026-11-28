@@ -66,6 +66,10 @@ function Party({ setActiveTab, isViewMode }) {
     setClaimantName,
     claimantName1,
     setClaimantName1,
+    claimantcmantName,
+    setclaimantcmantName,
+    claimantcmantName1,
+    setclaimantcmantName1,
     showClaimantPartyShow,
     setShowClaimantPartyShow,
     transportMode,
@@ -426,7 +430,7 @@ function Party({ setActiveTab, isViewMode }) {
       if (commonSaved) {
         alert(
           `Warning: Code "${code}" was saved to CommonImporter but FAILED to save to Importer table. ` +
-            `Tables are now inconsistent.\n\nError: ${err.response?.data?.error || err.response?.data?.Result || err.message}`,
+          `Tables are now inconsistent.\n\nError: ${err.response?.data?.error || err.response?.data?.Result || err.message}`,
         );
         setCommonImporterCodes((prev) =>
           new Set(prev).add(importerCode.toLowerCase()),
@@ -434,8 +438,8 @@ function Party({ setActiveTab, isViewMode }) {
       } else {
         alert(
           err.response?.data?.error ||
-            err.response?.data?.Result ||
-            "Failed to save importer, check console for details",
+          err.response?.data?.Result ||
+          "Failed to save importer, check console for details",
         );
       }
     }
@@ -694,7 +698,7 @@ function Party({ setActiveTab, isViewMode }) {
       if (commonSaved) {
         alert(
           `Warning: Code "${code}" was saved to CommonInwardCarrierAgent but FAILED to save to InwardCarrierAgent table. ` +
-            `Tables are now inconsistent.\n\nError: ${err.response?.data?.error || err.response?.data?.Result || err.message}`,
+          `Tables are now inconsistent.\n\nError: ${err.response?.data?.error || err.response?.data?.Result || err.message}`,
         );
         setCommonInwardCodes((prev) =>
           new Set(prev).add(inwardCode.toLowerCase()),
@@ -702,8 +706,8 @@ function Party({ setActiveTab, isViewMode }) {
       } else {
         alert(
           err.response?.data?.error ||
-            err.response?.data?.Result ||
-            "Failed to save Inward, check console for details",
+          err.response?.data?.Result ||
+          "Failed to save Inward, check console for details",
         );
       }
     }
@@ -1028,7 +1032,7 @@ function Party({ setActiveTab, isViewMode }) {
       if (commonSaved) {
         alert(
           `Warning: Code "${code}" was saved to CommonFreightForwarder but FAILED to save to FreightForwarder table. ` +
-            `Tables are now inconsistent.\n\nError: ${err.response?.data?.error || err.response?.data?.Result || err.message}`,
+          `Tables are now inconsistent.\n\nError: ${err.response?.data?.error || err.response?.data?.Result || err.message}`,
         );
         setCommonFreightForwarderCodes((prev) =>
           new Set(prev).add(freightForwarderCode.toLowerCase()),
@@ -1036,8 +1040,8 @@ function Party({ setActiveTab, isViewMode }) {
       } else {
         alert(
           err.response?.data?.error ||
-            err.response?.data?.Result ||
-            "Failed to save FreightForwarder, check console for details",
+          err.response?.data?.Result ||
+          "Failed to save FreightForwarder, check console for details",
         );
       }
     }
@@ -1097,9 +1101,6 @@ function Party({ setActiveTab, isViewMode }) {
   // ======================== CLAIMANT PARTY========================
   const claimantCodeRef = useRef(null);
   const [claimant, setClaimant] = useState(null);
-
-  const [claimantcmantName, setclaimantcmantName] = useState("");
-  const [claimantcmantName1, setclaimantcmantName1] = useState("");
   const [claimantSuggestions, setClaimantSuggestions] = useState([]);
   const [filteredClaimantSuggestions, setFilteredClaimantSuggestions] =
     useState([]);
@@ -1107,6 +1108,7 @@ function Party({ setActiveTab, isViewMode }) {
   const [showClaimantDropdown, setShowClaimantDropdown] = useState(false);
   const [claimantError, setClaimantError] = useState(false);
   const [claimantHighlightedIndex, setClaimantHighlightedIndex] = useState(0);
+  const [claimantSearch, setClaimantSearch] = useState(null);
   // const [loading, setLoading] = useState(false);
   // ======================== FETCH CLAIMANT PARTY========================
   // useEffect(() => {
@@ -1184,22 +1186,22 @@ function Party({ setActiveTab, isViewMode }) {
   // ======================== CLAIMANT PARTY HANDLERS ========================
   const handleClaimantChange = (e) => {
     const val = e.target.value;
-    setClaimantCode(val);
+    setClaimantSearch(val);
     setClaimantError(false);
     setClaimantHighlightedIndex(0);
     if (!val) {
       setShowClaimantDropdown(false);
       return;
     }
+    const search = val.toLowerCase();
     const filtered = claimantSuggestions.filter((i) => {
-      const [Code, Cruei, Name] = i.split(":");
-      const search = val.toLowerCase();
+      const [Code, , Name, Name1] = i.split(":");
       return (
         Code.toLowerCase().startsWith(search) ||
-        Name.toLowerCase().startsWith(search)
+        Name.toLowerCase().startsWith(search) ||
+        (Name1 || "").toLowerCase().startsWith(search)
       );
     });
-
     setFilteredClaimantSuggestions(filtered.slice(0, 100));
     setShowClaimantDropdown(filtered.length > 0);
   };
@@ -1244,56 +1246,40 @@ function Party({ setActiveTab, isViewMode }) {
     setclaimantcmantName1(claimantName1);
     setShowClaimantDropdown(false);
     setClaimantError(false);
+    setClaimantSearch(null);
     focusNextSection("claimant");
   };
   // ======================== CLAIMANT PARTY FOCUSOUT ========================
   const handleClaimantFocusOut = () => {
     setTimeout(() => {
-      if (!claimantCode) {
+      if (claimantSearch === null) {
+        setShowClaimantDropdown(false);
+        return;
+      }
+      const typed = claimantSearch.trim().toLowerCase();
+      if (!typed) {
         setClaimant(null);
+        setClaimantCode("");
         setClaimantCruei("");
         setClaimantName("");
         setClaimantName1("");
         setclaimantcmantName("");
         setclaimantcmantName1("");
-        setClaimantError(true);
+        setClaimantSearch(null);
         setShowClaimantDropdown(false);
         return;
       }
       const selected = claimantSuggestions
         .map((i) => i.split(":"))
-        .find(([code]) => code.toLowerCase() === claimantCode.toLowerCase());
-
+        .find(
+          ([code, , name]) =>
+            code.toLowerCase() === typed || (name || "").toLowerCase() === typed,
+        );
       if (selected) {
-        const [code, cruei, name, name1, claimantName, claimantName1] =
-          selected;
-        setClaimant({
-          ClaimantCode: code,
-          CRUEI: cruei,
-          Name: name,
-          Name1: name1,
-          ClaimantName: claimantName,
-          ClaimantName1: claimantName1,
-        });
-        setClaimantCode(code);
-        setClaimantCruei(cruei);
-        setClaimantName(name);
-        setClaimantName1(name1);
-        setclaimantcmantName(claimantName);
-        setclaimantcmantName1(claimantName1);
-        setClaimantError(false);
-
-        focusNextSection("claimant");
+        handleClaimantSelect(selected.join(":"));
       } else {
-        setClaimant(null);
-        // setClaimantCruei("");
-        // setClaimantName("");
-        // setClaimantName1("");
-        // setclaimantcmantName("");
-        // setclaimantcmantName1("");
         setClaimantError(true);
       }
-
       setShowClaimantDropdown(false);
     }, 100);
   };
@@ -1374,7 +1360,7 @@ function Party({ setActiveTab, isViewMode }) {
       if (commonSaved) {
         alert(
           `Warning: Code "${code}" was saved to CommonClaimantParty but FAILED to save to ClaimantParty table. ` +
-            `Tables are now inconsistent.\n\nError: ${err.response?.data?.error || err.response?.data?.Result || err.message}`,
+          `Tables are now inconsistent.\n\nError: ${err.response?.data?.error || err.response?.data?.Result || err.message}`,
         );
         setCommonClaimantCodes((prev) =>
           new Set(prev).add(claimantCode.toLowerCase()),
@@ -1382,8 +1368,8 @@ function Party({ setActiveTab, isViewMode }) {
       } else {
         alert(
           err.response?.data?.error ||
-            err.response?.data?.Result ||
-            "Failed to save Claimant Party, check console for details",
+          err.response?.data?.Result ||
+          "Failed to save Claimant Party, check console for details",
         );
       }
     }
@@ -2097,7 +2083,7 @@ function Party({ setActiveTab, isViewMode }) {
                   id="claimantPartyCode"
                   className="form-control"
                   placeholder="CODE"
-                  value={claimantCode}
+                  value={claimantSearch ?? claimantName ?? ""}
                   onChange={handleClaimantChange}
                   onKeyDown={handleClaimantKeyDown}
                   onBlur={handleClaimantFocusOut}
@@ -2105,38 +2091,30 @@ function Party({ setActiveTab, isViewMode }) {
                   tabIndex={25}
                 />
 
-                {showClaimantDropdown &&
-                  filteredClaimantSuggestions.length > 0 && (
-                    <div className="dropdown-suggestions">
-                      {filteredClaimantSuggestions.map((item, index) => {
-                        const [code, , name] = item.split(":");
+                {showClaimantDropdown && filteredClaimantSuggestions.length > 0 && (
+                  <div className="dropdown-suggestions">
+                    {filteredClaimantSuggestions.map((item, index) => {
+                      const [code, , name, name1] = item.split(":");
 
-                        return (
-                          <div
-                            key={code}
-                            className="dropdown-item"
-                            style={{
-                              backgroundColor:
-                                index === claimantHighlightedIndex
-                                  ? "#234263"
-                                  : "white",
-                              color:
-                                index === claimantHighlightedIndex
-                                  ? "white"
-                                  : "black",
-                              cursor: "pointer",
-                            }}
-                            onMouseDown={() => handleClaimantSelect(item)}
-                            onMouseEnter={() =>
-                              setClaimantHighlightedIndex(index)
-                            }
-                          >
-                            {code} - {name}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                      return (
+                        <div
+                          key={`${code}-${index}`}
+                          className="dropdown-item"
+                          style={{
+                            backgroundColor:
+                              index === claimantHighlightedIndex ? "#234263" : "white",
+                            color: index === claimantHighlightedIndex ? "white" : "black",
+                            cursor: "pointer",
+                          }}
+                          onMouseDown={() => handleClaimantSelect(item)}
+                          onMouseEnter={() => setClaimantHighlightedIndex(index)}
+                        >
+                          {name} {name1}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="col-sm-2">
@@ -2144,7 +2122,7 @@ function Party({ setActiveTab, isViewMode }) {
                   id="claimantPartyCruei"
                   className="form-control"
                   placeholder="CRUEI"
-                  value={claimant?.CRUEI || claimantCruei || ""}
+                  value={claimantCruei || ""}
                   onChange={(e) => setClaimantCruei(e.target.value)}
                   tabIndex={26}
                 />
@@ -2155,8 +2133,8 @@ function Party({ setActiveTab, isViewMode }) {
                   id="claimantPartyName"
                   className="form-control"
                   placeholder="NAME"
-                  value={claimant?.Name || claimantName || ""}
-                  onChange={(e) => setClaimantName(e.target.value)}
+                  value={claimantName1 || ""}
+                  onChange={(e) => setClaimantName1(e.target.value)}
                   tabIndex={27}
                 />
               </div>
@@ -2166,8 +2144,8 @@ function Party({ setActiveTab, isViewMode }) {
                   id="claimantPartyName1"
                   className="form-control"
                   placeholder="NAME1"
-                  value={claimant?.Name1 || claimantName1 || ""}
-                  onChange={(e) => setClaimantName1(e.target.value)}
+                  value=""
+                  readOnly
                   tabIndex={28}
                 />
               </div>
@@ -2184,8 +2162,8 @@ function Party({ setActiveTab, isViewMode }) {
                   id="claimantId"
                   className="form-control"
                   placeholder="CLAIMANT ID"
-                  value={claimant?.ClaimantName || claimantcmantName || ""}
-                  onChange={(e) => setclaimantcmantName(e.target.value)}
+                  value={claimantcmantName1 || ""}
+                  onChange={(e) => setclaimantcmantName1(e.target.value)}
                   tabIndex={29}
                 />
               </div>
@@ -2196,8 +2174,8 @@ function Party({ setActiveTab, isViewMode }) {
                   id="claimantName"
                   className="form-control"
                   placeholder="CLAIMANT NAME"
-                  value={claimant?.ClaimantName1 || claimantcmantName1 || ""}
-                  onChange={(e) => setclaimantcmantName1(e.target.value)}
+                  value={claimantcmantName || ""}
+                  onChange={(e) => setclaimantcmantName(e.target.value)}
                   tabIndex={30}
                 />
               </div>
@@ -2425,6 +2403,7 @@ function Party({ setActiveTab, isViewMode }) {
           onClose={() => setPopupType(null)}
           onSelect={(item) => {
             currentPopupConfig.onSelect(item);
+            setClaimantSearch(null);
             setPopupType(null);
           }}
         />

@@ -322,19 +322,19 @@ export const currentPopup = (popupType, setters) => {
     claimantparty: {
       title: "CLAIMANT PARTY",
       columns: [
-        "ClaimantCode",
-        "CRUEI",
         "Name",
         "Name1",
+        "CRUEI",
         "ClaimantName",
         "ClaimantName1",
+        "ClaimantCode",
       ],
       onSelect: (item) => {
         setClaimant(item);
         setClaimantCode(item.ClaimantCode);
         setClaimantCruei(item.CRUEI);
         setClaimantName(item.Name);
-        setClaimantName1(item.Name);
+        setClaimantName1(item.Name1);
         setclaimantcmantName(item.ClaimantName);
         setclaimantcmantName1(item.ClaimantName1);
       },
